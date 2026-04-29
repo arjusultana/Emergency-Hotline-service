@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#f0fdf4;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  width:320px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:15px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:15px;
+  background:#16a34a;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:0.9;
+}
+
+p{
+  text-align:center;
+  margin-top:10px;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Login</h2>
+
+  <input type="email" id="email" placeholder="Email">
+
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+  <p id="loginError" style="min-height:18px;color:#dc2626;"></p>
+
+  <p>
+    Don't have account?
+    <a href="reg.html">Register</a>
+  </p>
+
+  <p>
+    Continue without login?
+    <a href="guest-home.html">Guest Mode</a>
+  </p>
+
+</div>
+
+<!-- ✅ Only load external script, no duplicate function -->
+<script src="login.js"></script>
+
+</body>
+</html>

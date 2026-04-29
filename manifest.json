@@ -1,0 +1,62 @@
+{
+  "name": "Emergency Service Directory",
+  "short_name": "Emergency Help",
+  "description": "Government Emergency Services at Your Fingertip - Bangladesh",
+  "start_url": "/emergency_project/guest-home.html",
+  "scope": "/emergency_project/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo-dark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["emergency", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Emergency Call",
+      "short_name": "Emergency",
+      "description": "Quick access to emergency numbers",
+      "url": "/emergency_project/index.html?shortcut=emergency",
+      "icons": [
+        {
+          "src": "emergency.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My Favorites",
+      "short_name": "Favorites",
+      "description": "View your favorite services",
+      "url": "/emergency_project/index.html?shortcut=favorites",
+      "icons": [
+        {
+          "src": "heart.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Guest Home</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="script.js"></script>
+ <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="bg-green-50">
+
+<!-- TOP BAR -->
+<div class="flex justify-between items-center px-4 py-2 sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-md">
+
+  <div class="flex items-center gap-2">
+    <img src="logo.png" class="w-8 h-8">
+    <h1 class="font-bold text-lg">Emergency Service</h1>
+  </div>
+
+  <div class="space-x-2">
+    <a href="guest-home.html" class="px-3 py-1 bg-gray-100 text-green-700 rounded">Guest Mode</a>
+    <button id="installBtn" onclick="installApp()" class="hidden px-3 py-1 bg-green-700 text-white rounded">Install</button>
+    <a href="login.html" class="px-3 py-1 bg-green-500 text-white rounded">Login</a>
+    <a href="reg.html" class="px-3 py-1 bg-blue-500 text-white rounded">Register</a>
+  </div>
+
+</div>
+
+<!-- HERO (same as index style) -->
+<section class="bg-gradient-to-r from-green-900 to-green-700 text-white py-10 text-center">
+
+  <img src="logo.png" class="w-12 h-12 mx-auto mb-2">
+
+  <h1 class="text-2xl font-bold">Emergency Service Directory</h1>
+
+  <p class="text-sm opacity-90">
+   Government Emergency Services at Your Fingertip
+  </p>
+
+</section>
+
+<!-- GRID -->
+<div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5 p-5">
+
+  <!-- CARD -->
+  <div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Police Emergency</h3>
+    <p class="text-lg font-semibold mt-1">999</p>
+
+    <div class="flex gap-2 mt-3">
+
+      <!-- COPY -->
+      <button onclick="copyText('999')" 
+        class="bg-gray-200 px-3 py-1 rounded flex-1">
+        Copy
+      </button>
+
+      <!-- CALL -->
+      <a href="tel:999" 
+        class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">
+        Call
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Fire -->
+  <div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Fire Service</h3>
+    <p class="text-lg font-semibold mt-1">999</p>
+
+    <div class="flex gap-2 mt-3">
+      <button onclick="copyText('999')" class="bg-gray-200 px-3 py-1 rounded flex-1">Copy</button>
+      <a href="tel:999" class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">Call</a>
+    </div>
+  </div>
+
+  <!-- Ambulance -->
+ <div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Ambulance</h3>
+    <p class="text-lg font-semibold mt-1">999</p>
+
+    <div class="flex gap-2 mt-3">
+      <button onclick="copyText('999')" class="bg-gray-200 px-3 py-1 rounded flex-1">Copy</button>
+      <a href="tel:999" class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">Call</a>
+    </div>
+  </div>
+
+  <!-- Women -->
+  <div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Women & Child</h3>
+    <p class="text-lg font-semibold mt-1">109</p>
+
+    <div class="flex gap-2 mt-3">
+      <button onclick="copyText('109')" class="bg-gray-200 px-3 py-1 rounded flex-1">Copy</button>
+      <a href="tel:109" class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">Call</a>
+    </div>
+  </div>
+
+  <!-- Electricity -->
+  <div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Electricity</h3>
+    <p class="text-lg font-semibold mt-1">16216</p>
+
+    <div class="flex gap-2 mt-3">
+      <button onclick="copyText('16216')" class="bg-gray-200 px-3 py-1 rounded flex-1">Copy</button>
+      <a href="tel:16216" class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">Call</a>
+    </div>
+  </div>
+
+  <!-- Railway -->
+<div class="bg-white rounded-xl shadow-md p-4 transform hover:scale-105 transition duration-300">
+    <h3 class="font-bold">Railway</h3>
+    <p class="text-lg font-semibold mt-1">163</p>
+
+    <div class="flex gap-2 mt-3">
+      <button onclick="copyText('163')" class="bg-gray-200 px-3 py-1 rounded flex-1">Copy</button>
+      <a href="tel:163" class="bg-green-500 text-white px-3 py-1 rounded flex-1 text-center">Call</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FEEDBACK -->
+<section class="max-w-4xl mx-auto px-5 py-8">
+  <div class="bg-white rounded-xl shadow-md p-5">
+    <h3 class="text-lg font-bold text-green-800 mb-2"> Feedback</h3>
+    <p class="text-sm text-gray-500 mb-4">Guests can also submit wrong numbers, report missing services, or share ideas.
+</p>
+    <form id="guestFeedbackForm" class="grid grid-cols-1 md:grid-cols-2 gap-3" onsubmit="event.preventDefault(); submitFeedback('guestFeedbackForm');">
+      <input name="name" type="text" placeholder="Your name (optional)" class="border border-gray-200 rounded p-2 text-sm">
+      <select name="feedback_type" class="border border-gray-200 rounded p-2 text-sm">
+        <option value="general">General Feedback</option>
+        <option value="wrong_number">Wrong Number</option>
+        <option value="missing_service">Missing Service</option>
+        <option value="bug">Bug</option>
+        <option value="idea">Idea</option>
+      </select>
+      <input name="email" type="email" placeholder="Email (optional)" class="border border-gray-200 rounded p-2 text-sm md:col-span-2">
+      <textarea name="message" rows="4" placeholder="Write your feedback..." class="border border-gray-200 rounded p-2 text-sm md:col-span-2"></textarea>
+      <button type="submit" class="bg-green-600 hover:bg-green-700 text-white rounded px-4 py-2 text-sm md:col-span-2">Submit Feedback</button>
+    </form>
+  </div>
+</section>
+
+<!-- COPY SCRIPT -->
+<script>
+function copyText(num){
+  navigator.clipboard.writeText(num);
+  alert("Copied: " + num);
+}
+</script>
+<!-- FOOTER START -->
+<footer class="bg-white border-t mt-10">
+
+  <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row justify-between gap-10">
+
+    <!-- BRAND -->
+    <div class="md:w-1/3">
+      <h2 class="text-xl font-bold text-green-700 mb-3">
+        Emergency Service Portal
+      </h2>
+
+      <p class="text-gray-600 text-sm leading-relaxed">
+        Fast and reliable access to Bangladesh emergency services.
+        Built for quick response and public safety assistance.
+      </p>
+    </div>
+
+    <!-- LINKS -->
+    <div class="md:w-1/3 flex justify-between text-sm">
+
+      <div class="space-y-2">
+        <p class="text-green-700 font-semibold mb-3">Quick Links</p>
+        <a href="guest-home.html" class="block text-gray-500 hover:text-green-700">Home</a>
+        <a href="about.html" class="block text-gray-500 hover:text-green-700">About</a>
+        <a href="features.html" class="block text-gray-500 hover:text-green-700">Features</a>
+        <a href="faq.html" class="block text-gray-500 hover:text-green-700">FAQ</a>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-green-700 font-semibold mb-3">Support</p>
+        <a href="privacy.html" class="block text-gray-500 hover:text-green-700">Privacy</a>
+        <a href="terms.html" class="block text-gray-500 hover:text-green-700">Terms</a>
+        <a href="contact.html" class="block text-gray-500 hover:text-green-700">Contact</a>
+      </div>
+
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="md:w-1/3">
+      <p class="text-green-700 font-semibold mb-3">Follow Us</p>
+
+      <div class="flex gap-4 mb-4">
+        <a href="#"><img src="icon-facebook.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-twitter.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-linkedin.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-youtube.png" class="h-7 w-7"></a>
+      </div>
+
+      <p class="text-gray-500 text-xs">
+        Stay connected for emergency updates
+      </p>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="border-t text-center py-3 text-xs text-gray-500">
+    © 2026 Emergency Services Portal
+  </div>
+
+</footer>
+
+<!-- FOOTER END -->
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Details – Emergency BD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <script>
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "guest-home.html";
+    }
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="bg-green-700 text-white px-6 py-4 flex justify-between items-center shadow">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">🚨</span>
+      <span class="font-bold">Emergency BD</span>
+    </div>
+    <a href="index.html" class="text-green-200 hover:text-white text-sm font-medium transition">← Back</a>
+  </nav>
+
+  <div class="max-w-2xl mx-auto p-5">
+
+    <!-- BACK LINK -->
+    <a href="index.html" class="text-green-600 font-semibold text-sm inline-flex items-center gap-1 mb-4 hover:underline">
+      ← Back to Home
+    </a>
+
+    <!-- SERVICE HEADER -->
+    <div class="bg-white rounded-2xl shadow-md p-6 mb-4 fade-in">
+      <div class="flex items-center gap-4 mb-3">
+        <div id="service-icon" class="text-5xl"></div>
+        <div>
+          <h1 id="title" class="text-2xl font-bold text-gray-800"></h1>
+          <p id="service-desc-short" class="text-gray-500 text-sm"></p>
+        </div>
+      </div>
+      <div id="service-main-number" class="hidden">
+        <p class="text-4xl font-bold text-green-600 my-3" id="main-number"></p>
+        <button onclick="callMain()"
+          class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl text-lg font-semibold transition w-full">
+          📲 Call Now
+        </button>
+      </div>
+    </div>
+
+    <!-- DISTRICT SELECT (for services with districts) -->
+    <div id="district-wrapper" class="hidden bg-white rounded-xl shadow p-4 mb-4">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">🗺️ Select Your District</label>
+      <select id="districtSelect"
+        class="border border-gray-200 p-2 rounded-lg w-full text-sm outline-none focus:border-green-500">
+        <option value="">-- Select District --</option>
+        <option value="dhaka">Dhaka</option>
+        <option value="chittagong">Chittagong</option>
+        <option value="sylhet">Sylhet</option>
+        <option value="rajshahi">Rajshahi</option>
+        <option value="khulna">Khulna</option>
+        <option value="barishal">Barishal</option>
+      </select>
+    </div>
+
+    <!-- SERVICE CONTENT -->
+    <div id="detailsBox" class="mb-4">
+      <div id="service-content"></div>
+    </div>
+
+    <!-- RECENT CALLS FOR THIS SERVICE -->
+    <div class="bg-white p-5 rounded-xl shadow mt-4">
+      <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+        <i class="fas fa-history text-blue-400"></i> 📞 Recent Calls for this Service
+      </h3>
+      <div id="service-history"></div>
+    </div>
+
+    <!-- RATING SECTION -->
+    <div class="bg-white p-5 rounded-xl shadow mt-4">
+      <h3 class="font-bold text-gray-700 mb-3">⭐ Rate this Service</h3>
+      <div id="starContainer" class="text-3xl mb-3 flex gap-1">
+        <span class="cursor-pointer hover:scale-110 transition-transform" onclick="setRating(1)">☆</span>
+        <span class="cursor-pointer hover:scale-110 transition-transform" onclick="setRating(2)">☆</span>
+        <span class="cursor-pointer hover:scale-110 transition-transform" onclick="setRating(3)">☆</span>
+        <span class="cursor-pointer hover:scale-110 transition-transform" onclick="setRating(4)">☆</span>
+        <span class="cursor-pointer hover:scale-110 transition-transform" onclick="setRating(5)">☆</span>
+      </div>
+      <textarea id="reviewText" class="w-full border border-gray-200 p-2 rounded-lg mb-2 text-sm outline-none focus:border-green-500"
+        rows="3" placeholder="Write your review here..."></textarea>
+      <button onclick="submitReview()"
+        class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold transition">
+        Submit Review
+      </button>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="bg-white p-5 rounded-xl shadow mt-4">
+      <h3 class="font-bold text-gray-700 mb-2">📝 Reviews</h3>
+      <p id="avgRating" class="text-yellow-500 font-semibold mb-3 text-sm"></p>
+      <div id="reviewList"></div>
+    </div>
+
+  </div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const serviceKey = params.get("service");
+let currentRating = 0;
+let mainNumber = "";
+
+// ============ SERVICE DATA ============
+const services = {
+  "national-emergency": {
+    name: "National Emergency",
+    icon: "🆘",
+    number: "999",
+    desc: "National emergency for police, fire, and ambulance. Available 24/7 across Bangladesh."
+  },
+  ambulance: {
+    name: "Ambulance Service",
+    icon: "🚑",
+    number: "199",
+    desc: "Emergency ambulance service. Dial 199 for immediate medical assistance."
+  },
+  police: {
+    name: "Police Helpline",
+    icon: "👮",
+    desc: "Select your district to see local police stations.",
+    districts: {
+      dhaka: [
+        { name: "DMP Headquarters", number: "999" },
+        { name: "Mirpur Police Station", number: "01711111111" },
+        { name: "Gulshan Police Station", number: "01711222222" }
+      ],
+      chittagong: [
+        { name: "Kotwali Police Station", number: "01822222222" },
+        { name: "Pahartali Police Station", number: "01833333333" },
+        { name: "Double Mooring Police Station", number: "01844444444" }
+      ],
+      sylhet: [
+        { name: "Sylhet Sadar Police", number: "01944444444" },
+        { name: "Kotwali Police Station Sylhet", number: "01955555555" }
+      ],
+      rajshahi: [
+        { name: "Rajshahi Metropolitan Police", number: "01711333333" },
+        { name: "Boalia Police Station", number: "01722334455" }
+      ],
+      khulna: [
+        { name: "Khulna Metropolitan Police", number: "01811223344" },
+        { name: "Sonadanga Police Station", number: "01822334455" }
+      ],
+      barishal: [
+        { name: "Barishal Metropolitan Police", number: "01911223344" },
+        { name: "Kotwali Police Station Barishal", number: "01922334455" }
+      ]
+    }
+  },
+  "highway-police": {
+    name: "Highway Police",
+    icon: "🛣️",
+    number: "999",
+    desc: "Emergency highway support for road accidents, traffic incidents, and highway safety."
+  },
+  rab: {
+    name: "RAB Helpline",
+    icon: "🛡️",
+    number: "01777720029",
+    desc: "Rapid Action Battalion support and information helpline."
+  },
+  "legal-aid": {
+    name: "National Legal Aid",
+    icon: "⚖️",
+    number: "16430",
+    desc: "Government legal aid helpline for citizens who need legal support."
+  },
+  "cyber-security": {
+    name: "Cyber Security Helpline",
+    icon: "🔒",
+    number: "999",
+    desc: "Support for online fraud, cyber crime, harassment, and urgent digital safety concerns."
+  },
+  dmp: {
+    name: "DMP Control Room",
+    icon: "🏙️",
+    number: "100",
+    desc: "Dhaka Metropolitan Police control room and city safety support."
+  },
+  consumer: {
+    name: "Consumer Rights Office",
+    icon: "🛍️",
+    desc: "Government helpline for consumer protection and complaint registration.",
+    districts: {
+      dhaka: [
+        { name: "National Consumer Rights Directorate", number: "16121" },
+        { name: "Dhaka District Office", number: "02-9553300" }
+      ],
+      chittagong: [{ name: "Consumer Rights Office Chittagong", number: "16121" }],
+      sylhet: [{ name: "Consumer Rights Office Sylhet", number: "16121" }],
+      rajshahi: [{ name: "Consumer Rights Office Rajshahi", number: "16121" }],
+      khulna: [{ name: "Consumer Rights Office Khulna", number: "16121" }],
+      barishal: [{ name: "Consumer Rights Office Barishal", number: "16121" }]
+    }
+  },
+  fire: {
+    name: "Fire Service",
+    icon: "🚒",
+    desc: "Select your district to see local fire service stations.",
+    districts: {
+      dhaka: [
+        { name: "Dhaka Fire Service HQ", number: "02-9555555" },
+        { name: "Mirpur Fire Station", number: "02-8012345" },
+        { name: "Mohakhali Fire Station", number: "02-9886543" }
+      ],
+      chittagong: [
+        { name: "Chittagong Fire Service HQ", number: "031-615151" },
+        { name: "Agrabad Fire Station", number: "031-714141" }
+      ],
+      sylhet: [{ name: "Sylhet Fire Service HQ", number: "0821-716161" }],
+      rajshahi: [{ name: "Rajshahi Fire Service HQ", number: "0721-775151" }],
+      khulna: [{ name: "Khulna Fire Service HQ", number: "041-725151" }],
+      barishal: [{ name: "Barishal Fire Service HQ", number: "0431-615151" }]
+    }
+  },
+  women: {
+    name: "Women & Child Helpline",
+    icon: "👩",
+    number: "109",
+    desc: "24/7 national helpline for women and child protection. Free to call.",
+    districts: {
+      dhaka: [
+        { name: "National Helpline (MWCA)", number: "109" },
+        { name: "One-Stop Crisis Centre Dhaka", number: "01711-888001" }
+      ],
+      chittagong: [{ name: "National Helpline (MWCA)", number: "109" }, { name: "OCC Chittagong", number: "01811-888001" }],
+      sylhet: [{ name: "National Helpline (MWCA)", number: "109" }],
+      rajshahi: [{ name: "National Helpline (MWCA)", number: "109" }],
+      khulna: [{ name: "National Helpline (MWCA)", number: "109" }],
+      barishal: [{ name: "National Helpline (MWCA)", number: "109" }]
+    }
+  },
+  anti: {
+    name: "Anti-Corruption Helpline",
+    icon: "⚖️",
+    desc: "Report corruption to the Anti-Corruption Commission.",
+    districts: {
+      dhaka: [
+        { name: "ACC Head Office Dhaka", number: "106" },
+        { name: "ACC Dhaka District", number: "02-9514444" }
+      ],
+      chittagong: [{ name: "ACC Chittagong", number: "031-611111" }, { name: "ACC Hotline", number: "106" }],
+      sylhet: [{ name: "ACC Sylhet", number: "0821-711111" }, { name: "ACC Hotline", number: "106" }],
+      rajshahi: [{ name: "ACC Rajshahi", number: "0721-771111" }, { name: "ACC Hotline", number: "106" }],
+      khulna: [{ name: "ACC Khulna", number: "041-721111" }, { name: "ACC Hotline", number: "106" }],
+      barishal: [{ name: "ACC Barishal", number: "0431-62111" }, { name: "ACC Hotline", number: "106" }]
+    }
+  },
+  electric: {
+    name: "Electricity Helpline",
+    icon: "⚡",
+    desc: "Report electricity outages and get helpline numbers by district.",
+    districts: {
+      dhaka: [
+        { name: "DESCO Helpline", number: "16120" },
+        { name: "DPDC Helpline", number: "16116" },
+        { name: "BPDB Dhaka", number: "02-9551234" }
+      ],
+      chittagong: [{ name: "CPGCBL Helpline", number: "031-610001" }, { name: "BPDB Chittagong", number: "031-614321" }],
+      sylhet: [{ name: "BPDB Sylhet", number: "0821-710001" }],
+      rajshahi: [{ name: "BPDB Rajshahi", number: "0721-770001" }],
+      khulna: [{ name: "WZPDCL Helpline", number: "041-734444" }],
+      barishal: [{ name: "BPDB Barishal", number: "0431-61001" }]
+    }
+  },
+  brac: {
+    name: "BRAC Helpline",
+    icon: "🤝",
+    desc: "BRAC regional offices for health, education, and social support.",
+    districts: {
+      dhaka: [
+        { name: "BRAC Head Office", number: "16445" },
+        { name: "BRAC Dhaka District", number: "02-9881265" }
+      ],
+      chittagong: [{ name: "BRAC Chittagong", number: "031-616001" }],
+      sylhet: [{ name: "BRAC Sylhet", number: "0821-716001" }],
+      rajshahi: [{ name: "BRAC Rajshahi", number: "0721-776001" }],
+      khulna: [{ name: "BRAC Khulna", number: "041-726001" }],
+      barishal: [{ name: "BRAC Barishal", number: "0431-63001" }]
+    }
+  },
+  rail: {
+    name: "Bangladesh Railway",
+    icon: "🚂",
+    desc: "Railway helpline and station numbers by district.",
+    districts: {
+      dhaka: [
+        { name: "Kamalapur Railway Station", number: "02-9331847" },
+        { name: "Airport Railway Station", number: "02-8924444" },
+        { name: "BR Helpline", number: "163" }
+      ],
+      chittagong: [
+        { name: "Chittagong Railway Station", number: "031-212121" },
+        { name: "BR Helpline", number: "163" }
+      ],
+      sylhet: [{ name: "Sylhet Railway Station", number: "0821-712345" }, { name: "BR Helpline", number: "163" }],
+      rajshahi: [{ name: "Rajshahi Railway Station", number: "0721-776543" }, { name: "BR Helpline", number: "163" }],
+      khulna: [{ name: "Khulna Railway Station", number: "041-723456" }, { name: "BR Helpline", number: "163" }],
+      barishal: [{ name: "Barishal Transport Info", number: "0431-64321" }, { name: "BR Helpline", number: "163" }]
+    }
+  },
+  "govt-health": {
+    name: "Govt Health Call Center",
+    icon: "+",
+    number: "16263",
+    desc: "Government health advice and support call center.",
+    districts: {
+      dhaka: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Dhaka Medical College Hospital", number: "02-55165088" }],
+      chittagong: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Chittagong Medical College Hospital", number: "031-630335" }],
+      sylhet: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Sylhet MAG Osmani Medical College", number: "0821-713667" }],
+      rajshahi: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Rajshahi Medical College Hospital", number: "0721-772150" }],
+      khulna: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Khulna Medical College Hospital", number: "041-760350" }],
+      barishal: [{ name: "Govt Health Call Center", number: "16263" }, { name: "Sher-e-Bangla Medical College Hospital", number: "0431-2173547" }]
+    }
+  },
+  iedcr: {
+    name: "IEDCR Disease Control",
+    icon: "+",
+    number: "10655",
+    desc: "Disease control and outbreak information support."
+  },
+  "covid-hotline": {
+    name: "Covid/Infectious Disease Hotline",
+    icon: "+",
+    number: "333",
+    desc: "Covid and infectious disease information and support."
+  },
+  "mental-health": {
+    name: "Mental Health Support",
+    icon: "+",
+    number: "09611677777",
+    desc: "Mental health counselling and support service."
+  },
+  "child-helpline": {
+    name: "Child Helpline",
+    icon: "i",
+    number: "1098",
+    desc: "Emergency child protection support and reporting helpline."
+  },
+  "human-trafficking": {
+    name: "Human Trafficking Helpline",
+    icon: "i",
+    number: "109",
+    desc: "Human trafficking rescue, protection, and reporting support."
+  },
+  probashbondhu: {
+    name: "Probashbondhu Call Center",
+    icon: "i",
+    number: "16135",
+    desc: "Support service for migrant workers and their families."
+  },
+  dpdc: {
+    name: "Electricity Emergency (DPDC)",
+    icon: "!",
+    number: "16116",
+    desc: "DPDC electricity emergency and outage support.",
+    districts: {
+      dhaka: [{ name: "DPDC Call Center", number: "16116" }, { name: "DPDC Dhaka Control Room", number: "02-9555142" }],
+      chittagong: [{ name: "BPDB Chittagong", number: "031-614321" }],
+      sylhet: [{ name: "BPDB Sylhet", number: "0821-710001" }],
+      rajshahi: [{ name: "BPDB Rajshahi", number: "0721-770001" }],
+      khulna: [{ name: "WZPDCL Khulna", number: "041-734444" }],
+      barishal: [{ name: "BPDB Barishal", number: "0431-61001" }]
+    }
+  },
+  reb: {
+    name: "Rural Electricity Board (REB)",
+    icon: "!",
+    number: "16899",
+    desc: "Rural electricity emergency and service support.",
+    districts: {
+      dhaka: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }],
+      chittagong: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }],
+      sylhet: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }],
+      rajshahi: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }],
+      khulna: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }],
+      barishal: [{ name: "REB/Palli Bidyut Helpline", number: "16899" }]
+    }
+  },
+  "titas-gas": {
+    name: "Gas Emergency (Titas)",
+    icon: "!",
+    number: "16496",
+    desc: "Titas gas leakage and emergency support.",
+    districts: {
+      dhaka: [{ name: "Titas Gas Emergency", number: "16496" }, { name: "Titas Dhaka Office", number: "02-41010560" }],
+      chittagong: [{ name: "Karnaphuli Gas Emergency", number: "16513" }],
+      sylhet: [{ name: "Jalalabad Gas Emergency", number: "16511" }],
+      rajshahi: [{ name: "Gas Emergency Support", number: "999" }],
+      khulna: [{ name: "Gas Emergency Support", number: "999" }],
+      barishal: [{ name: "Gas Emergency Support", number: "999" }]
+    }
+  },
+  wasa: {
+    name: "Water Supply (WASA)",
+    icon: "!",
+    number: "16162",
+    desc: "Water supply support and complaint service.",
+    districts: {
+      dhaka: [{ name: "Dhaka WASA Helpline", number: "16162" }],
+      chittagong: [{ name: "Chattogram WASA", number: "031-614311" }],
+      sylhet: [{ name: "Sylhet City Water Support", number: "0821-713900" }],
+      rajshahi: [{ name: "Rajshahi City Water Support", number: "0721-775355" }],
+      khulna: [{ name: "Khulna WASA", number: "041-721295" }],
+      barishal: [{ name: "Barishal City Water Support", number: "0431-2173540" }]
+    }
+  },
+  "launch-terminal": {
+    name: "Launch Terminal Info",
+    icon: "i",
+    number: "16113",
+    desc: "Launch terminal and river transport information.",
+    districts: {
+      dhaka: [{ name: "Sadarghat Launch Terminal", number: "02-7110334" }, { name: "BIWTA Helpline", number: "16113" }],
+      chittagong: [{ name: "Chittagong River Port Info", number: "031-2522200" }],
+      sylhet: [{ name: "Sylhet River Transport Info", number: "16113" }],
+      rajshahi: [{ name: "Rajshahi River Transport Info", number: "16113" }],
+      khulna: [{ name: "Khulna Launch Terminal", number: "041-720646" }],
+      barishal: [{ name: "Barishal Launch Terminal", number: "0431-2176040" }]
+    }
+  },
+  brta: {
+    name: "BRTA Helpline",
+    icon: "i",
+    number: "16107",
+    desc: "Road transport authority information and support.",
+    districts: {
+      dhaka: [{ name: "BRTA Helpline", number: "16107" }, { name: "BRTA Dhaka Metro Circle", number: "02-55040717" }],
+      chittagong: [{ name: "BRTA Chittagong Circle", number: "031-681669" }, { name: "BRTA Helpline", number: "16107" }],
+      sylhet: [{ name: "BRTA Sylhet Circle", number: "0821-727341" }, { name: "BRTA Helpline", number: "16107" }],
+      rajshahi: [{ name: "BRTA Rajshahi Circle", number: "0721-772375" }, { name: "BRTA Helpline", number: "16107" }],
+      khulna: [{ name: "BRTA Khulna Circle", number: "041-760725" }, { name: "BRTA Helpline", number: "16107" }],
+      barishal: [{ name: "BRTA Barishal Circle", number: "0431-2177322" }, { name: "BRTA Helpline", number: "16107" }]
+    }
+  },
+  "road-accident": {
+    name: "Road Accident Helpline",
+    icon: "!",
+    number: "999",
+    desc: "Emergency support for road accidents."
+  },
+  "national-info": {
+    name: "National Info Service",
+    icon: "i",
+    number: "333",
+    desc: "Government information and citizen service support."
+  },
+  a2i: {
+    name: "Access to Information (a2i)",
+    icon: "i",
+    number: "333",
+    desc: "Digital government service support."
+  },
+  passport: {
+    name: "Passport Helpline",
+    icon: "i",
+    number: "16445",
+    desc: "Passport application and service support.",
+    districts: {
+      dhaka: [{ name: "Passport Helpline", number: "16445" }, { name: "Agargaon Passport Office", number: "02-8123788" }],
+      chittagong: [{ name: "Passport Helpline", number: "16445" }, { name: "Chittagong Passport Office", number: "031-2606013" }],
+      sylhet: [{ name: "Passport Helpline", number: "16445" }, { name: "Sylhet Passport Office", number: "0821-716031" }],
+      rajshahi: [{ name: "Passport Helpline", number: "16445" }, { name: "Rajshahi Passport Office", number: "0721-772575" }],
+      khulna: [{ name: "Passport Helpline", number: "16445" }, { name: "Khulna Passport Office", number: "041-731201" }],
+      barishal: [{ name: "Passport Helpline", number: "16445" }, { name: "Barishal Passport Office", number: "0431-2176744" }]
+    }
+  },
+  "election-commission": {
+    name: "Election Commission Helpline",
+    icon: "i",
+    number: "105",
+    desc: "Voter and election service support."
+  },
+  "land-service": {
+    name: "Land Service Helpline",
+    icon: "i",
+    number: "16122",
+    desc: "Land service and record support.",
+    districts: {
+      dhaka: [{ name: "Land Service Helpline", number: "16122" }, { name: "Dhaka DC Office", number: "02-223389786" }],
+      chittagong: [{ name: "Land Service Helpline", number: "16122" }, { name: "Chittagong DC Office", number: "031-619996" }],
+      sylhet: [{ name: "Land Service Helpline", number: "16122" }, { name: "Sylhet DC Office", number: "0821-716211" }],
+      rajshahi: [{ name: "Land Service Helpline", number: "16122" }, { name: "Rajshahi DC Office", number: "0721-772633" }],
+      khulna: [{ name: "Land Service Helpline", number: "16122" }, { name: "Khulna DC Office", number: "041-720160" }],
+      barishal: [{ name: "Land Service Helpline", number: "16122" }, { name: "Barishal DC Office", number: "0431-2173431" }]
+    }
+  },
+  "union-parishad": {
+    name: "Union Parishad Helpline",
+    icon: "i",
+    number: "333",
+    desc: "Local government and Union Parishad service support."
+  },
+  "employee-welfare": {
+    name: "Employee Welfare Board",
+    icon: "i",
+    number: "16130",
+    desc: "Government employee welfare support."
+  }
+};
+
+// ============ INIT PAGE ============
+function initPage() {
+  if (!serviceKey || !services[serviceKey]) {
+    document.getElementById("title").innerText = "Service not found 😢";
+    document.getElementById("detailsBox").innerHTML = `<p class='text-gray-400 text-center mt-4'>Select a valid service from the home page.</p>`;
+    return;
+  }
+
+  const s = services[serviceKey];
+
+  document.getElementById("service-icon").innerText = s.icon || "📞";
+  document.getElementById("title").innerText = s.name;
+  document.getElementById("service-desc-short").innerText = s.desc?.substring(0, 60) + "...";
+
+  if (s.number) {
+    mainNumber = s.number;
+    document.getElementById("main-number").innerText = s.number;
+    document.getElementById("service-main-number").classList.remove("hidden");
+    document.getElementById("service-content").innerHTML = `<p class="text-gray-600 text-sm">${s.desc}</p>`;
+  }
+
+  if (s.districts) {
+    document.getElementById("district-wrapper").classList.remove("hidden");
+    document.getElementById("service-content").innerHTML = `<p class="text-gray-500 text-sm p-4 bg-white rounded-xl">Select a district above to see local numbers.</p>`;
+
+    document.getElementById("districtSelect").onchange = function () {
+      const selected = this.value;
+      if (!selected) {
+        document.getElementById("service-content").innerHTML = `<p class="text-gray-500 text-sm p-4 bg-white rounded-xl">Select a district above to see local numbers.</p>`;
+        return;
+      }
+      const stations = s.districts[selected];
+      if (!stations?.length) {
+        document.getElementById("service-content").innerHTML = `<p class="text-red-400 mt-2 text-sm">তথ্য পাওয়া যায়নি।</p>`;
+        return;
+      }
+      document.getElementById("service-content").innerHTML = stations.map(st => `
+        <div class="border border-gray-100 p-4 rounded-xl mt-2 fade-in flex justify-between items-center bg-white shadow-sm">
+          <div>
+            <p class="font-semibold text-gray-800 text-sm">${st.name}</p>
+            <p class="text-green-600 font-bold text-lg">📞 ${st.number}</p>
+          </div>
+          <button onclick="callNow('${st.number}', '${st.name}')"
+            class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm transition font-semibold">
+            Call
+          </button>
+        </div>
+      `).join("");
+    };
+  }
+
+  renderServiceHistory();
+  loadReviews();
+}
+
+// ============ CALL ============
+function callMain() {
+  callNow(mainNumber, services[serviceKey]?.name || "Emergency");
+}
+
+function callNow(num, name) {
+  const history = JSON.parse(localStorage.getItem("callHistory")) || [];
+  history.push({
+    id: Date.now(),
+    name: name || document.getElementById("title").innerText,
+    number: num,
+    service: serviceKey,
+    date: new Date().toLocaleDateString(),
+    time: new Date().toLocaleTimeString()
+  });
+  localStorage.setItem("callHistory", JSON.stringify(history));
+  renderServiceHistory();
+  window.location.href = "tel:" + num;
+}
+
+// ============ CALL HISTORY ============
+function renderServiceHistory() {
+  const history = JSON.parse(localStorage.getItem("callHistory")) || [];
+  const filtered = history.filter(item => item.service === serviceKey).slice(-5).reverse();
+  const container = document.getElementById("service-history");
+  if (!container) return;
+
+  if (filtered.length === 0) {
+    container.innerHTML = "<p class='text-gray-400 text-sm'>No calls yet for this service.</p>";
+    return;
+  }
+  container.innerHTML = filtered.map(item => `
+    <div class="border border-gray-100 p-3 rounded-lg mt-2 bg-gray-50 flex justify-between items-center">
+      <div>
+        <p class="font-semibold text-sm">${item.name} - ${item.number}</p>
+        <p class="text-xs text-gray-400">${item.date} | ${item.time}</p>
+      </div>
+      <button onclick="callNow('${item.number}','${item.name}')"
+        class="bg-green-500 text-white px-3 py-1 rounded text-xs">Call</button>
+    </div>
+  `).join("");
+}
+
+// ============ REVIEWS ============
+function setRating(r) {
+  currentRating = r;
+  document.querySelectorAll("#starContainer span").forEach((star, i) => {
+    star.innerText = i < r ? "★" : "☆";
+    star.style.color = i < r ? "#f59e0b" : "#9ca3af";
+  });
+}
+
+function submitReview() {
+  const text = document.getElementById("reviewText").value.trim();
+  if (!text || currentRating === 0) {
+    alert("Please give a rating and write a review!");
+    return;
+  }
+
+  let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+  reviews.push({
+    service: serviceKey,
+    rating: currentRating,
+    text,
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem("reviews", JSON.stringify(reviews));
+
+  document.getElementById("reviewText").value = "";
+  setRating(0);
+  currentRating = 0;
+  loadReviews();
+  alert("✅ Review submitted! Thank you.");
+}
+
+function loadReviews() {
+  const all = JSON.parse(localStorage.getItem("reviews")) || [];
+  const serviceReviews = all.filter(r => r.service === serviceKey);
+  const list = document.getElementById("reviewList");
+  const avgEl = document.getElementById("avgRating");
+
+  if (serviceReviews.length === 0) {
+    list.innerHTML = "<p class='text-gray-400 text-sm'>No reviews yet. Be the first!</p>";
+    avgEl.innerText = "";
+    return;
+  }
+
+  const avg = (serviceReviews.reduce((s, r) => s + r.rating, 0) / serviceReviews.length).toFixed(1);
+  avgEl.innerText = `Average Rating: ${"★".repeat(Math.round(avg))} (${avg}/5 — ${serviceReviews.length} reviews)`;
+
+  list.innerHTML = serviceReviews.slice().reverse().map(r => `
+    <div class="border-b border-gray-100 py-3">
+      <div class="flex justify-between items-center">
+        <span class="text-yellow-500 text-sm">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+        <span class="text-xs text-gray-400">${r.date}</span>
+      </div>
+      <p class="text-sm text-gray-700 mt-1">${r.text}</p>
+    </div>
+  `).join("");
+}
+
+// DB-backed review handlers override the old localStorage review draft above.
+function submitReview() {
+  const text = document.getElementById("reviewText").value.trim();
+  if (!text || currentRating === 0) {
+    alert("Please give a rating and write a review!");
+    return;
+  }
+
+  fetch("review-action.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      service_key: serviceKey,
+      service_name: services[serviceKey]?.name || "Emergency Service",
+      rating: currentRating,
+      review_text: text
+    }).toString()
+  })
+    .then(res => {
+      if (res.status === 401) throw new Error("Please login to submit a review.");
+      return res.json();
+    })
+    .then(data => {
+      if (data.status !== "success") throw new Error(data.message || "Review could not be saved.");
+      document.getElementById("reviewText").value = "";
+      setRating(0);
+      currentRating = 0;
+      loadReviews();
+      alert("Review submitted! Thank you.");
+    })
+    .catch(err => alert(err.message || "Review could not be saved."));
+}
+
+function loadReviews() {
+  const list = document.getElementById("reviewList");
+  const avgEl = document.getElementById("avgRating");
+
+  fetch("review-action.php?service_key=" + encodeURIComponent(serviceKey))
+    .then(res => res.json())
+    .then(data => {
+      const serviceReviews = data.reviews || [];
+      if (serviceReviews.length === 0) {
+        list.innerHTML = "<p class='text-gray-400 text-sm'>No reviews yet. Be the first!</p>";
+        avgEl.innerText = "";
+        return;
+      }
+
+      const avg = (serviceReviews.reduce((sum, review) => sum + Number(review.rating), 0) / serviceReviews.length).toFixed(1);
+      avgEl.innerText = `Average Rating: ${"★".repeat(Math.round(avg))} (${avg}/5 - ${serviceReviews.length} reviews)`;
+
+      list.innerHTML = serviceReviews.map(review => `
+        <div class="border-b border-gray-100 py-3">
+          <div class="flex justify-between items-center">
+            <span class="text-yellow-500 text-sm">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</span>
+            <span class="text-xs text-gray-400">${escapeHtml(review.date)}</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">${escapeHtml(review.user_name || "Emergency User")}</p>
+          <p class="text-sm text-gray-700 mt-1">${escapeHtml(review.text)}</p>
+        </div>
+      `).join("");
+    })
+    .catch(() => {
+      list.innerHTML = "<p class='text-red-400 text-sm'>Reviews could not be loaded.</p>";
+      avgEl.innerText = "";
+    });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+// ============ RUN ============
+initPage();
+</script>
+
+</body>
+</html>

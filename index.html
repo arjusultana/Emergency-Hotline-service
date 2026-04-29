@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Hotline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script defer src="script.js"></script>
+
+<script>
+if(localStorage.getItem("isLoggedIn") !== "true"){
+  window.location.href = "guest-home.html";
+}
+</script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-green-50 dark:bg-gray-900 dark:text-white" style="font-family: 'Hind Madurai', sans-serif;">
+
+  <!-- TOP BAR START -->
+  <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 shadow-sm">
+
+    <!-- Date -->
+    <div id="date-time"></div>
+
+    <div class="flex items-center gap-3">
+      <!-- Language Toggle -->
+      <select id="langToggle" class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        <option value="en">EN</option>
+        <option value="bn">BN</option>
+      </select>
+
+      <!-- Dark Mode Toggle -->
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input type="checkbox" id="darkToggle" class="sr-only peer">
+        <div class="w-11 h-6 bg-gray-300 rounded-full 
+          peer peer-checked:bg-gray-500 
+          after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+          after:bg-white after:border after:rounded-full after:h-5 after:w-5 
+          after:transition-all 
+          peer-checked:after:translate-x-full">
+        </div>
+      </label>
+    </div>
+  </div>
+<!-- NAVBAR -->
+  <div class="flex justify-between items-center px-4 py-2 sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-md">
+
+    <!-- LOGO -->
+    <div class="flex items-center gap-2">
+      <img src="logo.png" class="w-8 h-8">
+      <h1 class="font-bold text-lg">Emergency Service</h1>
+    </div>
+
+    <!-- HAMBURGER (mobile only) -->
+    <button onclick="toggleMenu()" class="md:hidden text-2xl">
+      ☰
+    </button>
+<script>
+function toggleMenu(){
+  document.getElementById("mobileMenu").classList.toggle("hidden");
+}
+</script>
+    <!-- MENU -->
+    <div id="menu" class="hidden md:flex items-center gap-4 sticky text-sm">
+      
+      <a href="index.html" class="hover:text-green-600">Home</a>
+      <a href="about.html" class="hover:text-green-600">About</a>
+      <a href="favorites.html" class="hover:text-green-600">Favorites</a>
+      <a href="terms.html" class="hover:text-green-600">Terms</a>
+     <a href="profile.html" id="profile" class="hidden font-medium text-green-600">
+  👤 Profile
+</a>
+    
+    <a id="login-link" href="login.html">Login</a>
+    <a id="register-link" href="reg.html">Register</a>
+
+  
+   
+
+      <button id="logout-btn" onclick="logout()" 
+          class="hidden bg-red-500 text-white px-3 py-1 rounded">
+    Logout
+  </button>  
+
+      <button id="installBtn" onclick="installApp()" 
+          class="hidden bg-green-600 text-white px-3 py-1 rounded">
+        Install
+      </button>
+
+
+      <a id="admin-btn" href="admin.html" 
+         class="hidden bg-blue-500 text-white px-3 py-1 rounded">
+        Admin
+      </a>
+
+      
+    </div>
+
+  </div>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileMenu" class="hidden flex flex-col gap-3 mt-3 md:hidden text-sm">
+    <a href="index.html">Home</a>
+    <a href="favorites.html">Favorites</a>
+    <a href="about.html">About</a>
+    <a href="terms.html">Terms</a>
+    <a href="reg.html">Register</a>
+    <a href="login.html">Login</a>
+  </div>
+
+</nav>
+
+
+<!-- SEARCH + COUNTER ROW -->
+<div class="flex justify-between items-center px-6 py-3">
+
+  <!-- LEFT: SEARCH -->
+  <div class="flex items-center bg-gray-100 px-3 py-2 rounded-lg w-1/3">
+    <i class="fas fa-search text-gray-500 mr-2"></i>
+    <input id="searchInput" type="text" placeholder="Search..." 
+       class="bg-transparent outline-none w-full text-sm">
+  </div>
+
+  <!-- RIGHT: COUNTERS -->
+  <div class="flex items-center gap-3">
+
+    <div class="flex items-center bg-pink-100 text-pink-600 px-3 py-1 rounded-lg gap-1 shadow-sm">
+      <img src="heart.png" class="w-5 h-5">
+      <span id="heart-count">0</span>
+    </div>
+
+    <div class="flex items-center bg-yellow-100 text-yellow-700 px-3 py-1 rounded-lg gap-1 shadow-sm">
+      <img src="coin.png" class="w-5 h-5">
+      <span id="coin-count">100</span>
+    </div>
+
+    <div class="flex items-center bg-blue-100 text-blue-600 px-3 py-1 rounded-lg gap-1 shadow-sm">
+      <i class="fas fa-copy"></i>
+      <span id="copy-count">0</span>
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- HERO SECTION -->
+  <section class="bg-gradient-to-r from-green-900 to-green-700 text-white py-12 text-center fade-in">
+    <div class="container mx-auto">
+      <img src="logo-dark.png" alt="Ambulance" class="w-12 h-12 mb-2 mx-auto">
+      <h1 id="hero-title" data-i18n="title">Emergency Service Directory</h1>
+      <p id="hero-subtitle" data-i18n="subtitle">
+        Government Emergency Services at Your Fingertip – A Project by the Government of the People's Republic of Bangladesh
+      </p>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID -->
+  <section class="container mx-auto py-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- LEFT SIDEBAR: CATEGORIES -->
+    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow h-fit">
+      <h3 class="text-lg font-bold mb-4" data-i18n="categoriesTitle">Categories</h3>
+      <ul class="space-y-2 text-sm">
+        <li onclick="filterCategory('all')" class="cursor-pointer hover:text-green-600 font-semibold" data-i18n="allServices">All Services</li>
+        <li>
+          <button onclick="toggleCategoryGroup('Police,Highway Police,RAB,Anti-Corruption,Legal Aid,Cyber Security,DMP', this)" class="w-full text-left font-semibold text-green-700 hover:text-green-800">
+            <span data-i18n="catLawSecurity">Law & Security</span>
+          </button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('Police')" class="cursor-pointer hover:text-green-600" data-i18n="subPolice">Police</li>
+            <li onclick="filterCategory('Highway Police')" class="cursor-pointer hover:text-green-600" data-i18n="subHighwayPolice">Highway Police</li>
+            <li onclick="filterCategory('RAB')" class="cursor-pointer hover:text-green-600" data-i18n="subRab">RAB</li>
+            <li onclick="filterCategory('Anti-Corruption')" class="cursor-pointer hover:text-green-600" data-i18n="subAntiCorruption">Anti-Corruption</li>
+            <li onclick="filterCategory('Legal Aid')" class="cursor-pointer hover:text-green-600" data-i18n="subLegalAid">Legal Aid</li>
+            <li onclick="filterCategory('Cyber Security')" class="cursor-pointer hover:text-green-600" data-i18n="subCyberSecurity">Cyber Security</li>
+            <li onclick="filterCategory('DMP')" class="cursor-pointer hover:text-green-600" data-i18n="subDmp">DMP</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Health', this)" class="w-full text-left hover:text-green-600" data-i18n="catHealthMedical">Health & Medical</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('National Ambulance Service')" class="cursor-pointer hover:text-green-600" data-i18n="subNationalAmbulance">National Ambulance Service</li>
+            <li onclick="filterCategory('Govt Health Call Center')" class="cursor-pointer hover:text-green-600" data-i18n="subGovtHealthCallCenter">Govt Health Call Center</li>
+            <li onclick="filterCategory('IEDCR')" class="cursor-pointer hover:text-green-600" data-i18n="subIedcr">IEDCR (Disease Control)</li>
+            <li onclick="filterCategory('Covid Hotline')" class="cursor-pointer hover:text-green-600" data-i18n="subCovidHotline">Covid/Infectious Disease Hotline</li>
+            <li onclick="filterCategory('Mental Health')" class="cursor-pointer hover:text-green-600" data-i18n="subMentalHealth">Mental Health Support</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Fire', this)" class="w-full text-left hover:text-green-600" data-i18n="catFire">Fire</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('Fire Service')" class="cursor-pointer hover:text-green-600" data-i18n="subFireService">Fire Service</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Electricity', this)" class="w-full text-left hover:text-green-600" data-i18n="catUtility">Utility</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('DESCO')" class="cursor-pointer hover:text-green-600" data-i18n="subDesco">Electricity Emergency (DESCO)</li>
+            <li onclick="filterCategory('DPDC')" class="cursor-pointer hover:text-green-600" data-i18n="subDpdc">Electricity Emergency (DPDC)</li>
+            <li onclick="filterCategory('REB')" class="cursor-pointer hover:text-green-600" data-i18n="subReb">Rural Electricity Board (REB)</li>
+            <li onclick="filterCategory('Titas Gas')" class="cursor-pointer hover:text-green-600" data-i18n="subTitas">Gas Emergency (Titas)</li>
+            <li onclick="filterCategory('WASA')" class="cursor-pointer hover:text-green-600" data-i18n="subWasa">Water Supply (WASA)</li>
+            <li onclick="filterCategory('Electricity Complaint')" class="cursor-pointer hover:text-green-600" data-i18n="subElectricityComplaint">Electricity Complaint</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Help', this)" class="w-full text-left hover:text-green-600" data-i18n="catWomenChild">Women & Child</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('Women & Child Helpline')" class="cursor-pointer hover:text-green-600" data-i18n="subWomenChild">Women & Child Helpline</li>
+            <li onclick="filterCategory('Child Helpline')" class="cursor-pointer hover:text-green-600" data-i18n="subChildHelpline">Child Helpline</li>
+            <li onclick="filterCategory('Human Trafficking')" class="cursor-pointer hover:text-green-600" data-i18n="subHumanTrafficking">Human Trafficking Helpline</li>
+            <li onclick="filterCategory('Probashbondhu')" class="cursor-pointer hover:text-green-600" data-i18n="subProbashbondhu">Probashbondhu Call Center</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Travel', this)" class="w-full text-left hover:text-green-600" data-i18n="catTransportTravel">Transport & Travel</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('Railway Enquiry')" class="cursor-pointer hover:text-green-600" data-i18n="subRailwayEnquiry">Railway Enquiry</li>
+            <li onclick="filterCategory('Launch Terminal')" class="cursor-pointer hover:text-green-600" data-i18n="subLaunchTerminal">Launch Terminal Info</li>
+            <li onclick="filterCategory('BRTA')" class="cursor-pointer hover:text-green-600" data-i18n="subBrta">BRTA Helpline</li>
+            <li onclick="filterCategory('Road Accident')" class="cursor-pointer hover:text-green-600" data-i18n="subRoadAccident">Road Accident Helpline</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('Govt', this)" class="w-full text-left hover:text-green-600" data-i18n="catDigitalGovt">Digital & Government</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('Govt')" class="cursor-pointer hover:text-green-600" data-i18n="subNationalInfo">National Info Service</li>
+            <li onclick="filterCategory('a2i')" class="cursor-pointer hover:text-green-600" data-i18n="subA2i">Access to Information (a2i)</li>
+            <li onclick="filterCategory('Passport')" class="cursor-pointer hover:text-green-600" data-i18n="subPassport">Passport Helpline</li>
+            <li onclick="filterCategory('Election Commission')" class="cursor-pointer hover:text-green-600" data-i18n="subElectionCommission">Election Commission Helpline</li>
+            <li onclick="filterCategory('Land Service')" class="cursor-pointer hover:text-green-600" data-i18n="subLandService">Land Service Helpline</li>
+            <li onclick="filterCategory('Union Parishad')" class="cursor-pointer hover:text-green-600" data-i18n="subUnionParishad">Union Parishad Helpline</li>
+            <li onclick="filterCategory('Employee Welfare')" class="cursor-pointer hover:text-green-600" data-i18n="subEmployeeWelfare">Employee Welfare Board</li>
+          </ul>
+        </li>
+        <li>
+          <button onclick="toggleCategoryGroup('NGO', this)" class="w-full text-left hover:text-green-600" data-i18n="catNgo">NGO</button>
+          <ul class="subcategory-list hidden ml-4 mt-2 space-y-1 border-l border-green-100 pl-3 text-gray-600 dark:text-gray-300">
+            <li onclick="filterCategory('BRAC Helpline')" class="cursor-pointer hover:text-green-600" data-i18n="subBrac">BRAC Helpline</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- MIDDLE: SERVICE CARDS (col-span-2) -->
+    <div id="services-grid" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6 h-fit">
+
+      <!-- National Emergency -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="All">
+        <img src="emergency.png" alt="National Emergency" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('national-emergency')" class="font-bold cursor-pointer hover:text-green-600 transition" id="national-title" data-i18n="nationalTitle">National Emergency Number</h3>
+        <p id="national-subtitle" data-i18n="nationalSubtitle" class="text-sm text-gray-500">National Emergency</p>
+        <p class="text-lg font-semibold mt-2" data-number="999">999</p>
+        <span id="national-category" data-i18n="nationalCategory" class="bg-blue-100 text-blue-600 px-2 py-1 rounded text-sm">All</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'999', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'National Emergency', '999')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Police -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Police">        <img src="police.png" alt="Police" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('police')" class="font-bold cursor-pointer hover:text-green-600 transition" id="police-title" data-i18n="policeTitle">Police Helpline Number</h3>
+        <p id="police-subtitle" data-i18n="policeSubtitle" class="text-sm text-gray-500">Police</p>
+        <p class="text-lg font-semibold mt-2" data-number="999">999</p>
+        <span id="police-category" data-i18n="policeCategory" class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-sm">Police</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'999', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Police', '999','General')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Fire Service -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Fire,Fire Service">        <img src="fire-service.png" alt="Fire Service" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('fire')" class="font-bold cursor-pointer hover:text-green-600 transition" id="fire-title" data-i18n="fireTitle">Fire Service Number</h3>
+        <p id="fire-subtitle" data-i18n="fireSubtitle" class="text-sm text-gray-500">Fire Service</p>
+        <p data-number="999" class="text-lg font-semibold mt-2">999</p>
+        <span id="fire-category" data-i18n="fireCategory" class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">Fires</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'999', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Fire Service', '999')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Ambulance -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Health,National Ambulance Service">        <img src="ambulance.png" alt="Ambulance" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('ambulance')" class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="ambulanceTitle">Ambulance Service</h3>
+        <p class="text-sm text-gray-500" data-i18n="ambulance">Ambulance</p>
+        <p class="text-lg font-semibold mt-2" data-number="1994-999999">1994-999999</p>
+        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm" data-i18n="health">Health</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'1994-999999', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event, 'Ambulance', '1994-999999')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Consumer Rights -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Govt">        <img src="consumer.png" alt="Consumer Rights" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('consumer')" class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="consumerTitle">
+          Consumer Rights Helpline
+        </h3>
+        <p class="text-sm text-gray-500">Consumer Rights Helpline</p>
+        <p class="text-lg font-semibold mt-2" data-number="16121">16121</p>
+        <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded text-sm">Govt.</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'16121', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Consumer Rights','16121')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Women & Child Helpline -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Help,Women & Child Helpline">        <i class="fas fa-child text-pink-500 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('women')" class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="womenTitle">Women & Child Helpline</h3>
+        <p class="text-sm text-gray-500" data-i18n="women">Women & Child Helpline</p>
+        <p class="text-lg font-semibold mt-2" data-number="109">109</p>
+        <span class="bg-pink-200 text-pink-800 px-2 py-1 rounded text-sm" data-i18n="help">Help</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'109', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Women & Child Helpline', '109')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Anti-Corruption Helpline -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Anti-Corruption">        <i class="fas fa-gavel text-gray-600 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('anti')" class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="antiTitle">Anti-Corruption Helpline</h3>
+        <p class="text-sm text-gray-500" data-i18n="anti">Anti-Corruption</p>
+        <!-- FIX: data-number ও copy/call সব জায়গায় 106 -->
+        <p class="text-lg font-semibold mt-2" data-number="106">106</p>
+        <span class="bg-purple-200 text-green-800 px-2 py-1 rounded text-sm" data-i18n="govt">Govt.</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'106', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Anti-Corruption', '106')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Highway Police -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Highway Police">
+        <i class="fas fa-road text-slate-600 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('highway-police')" class="font-bold cursor-pointer hover:text-green-600 transition">Highway Police Helpline</h3>
+        <p class="text-sm text-gray-500">Road accident and highway support</p>
+        <p class="text-lg font-semibold mt-2" data-number="999">999</p>
+        <span class="bg-slate-100 text-slate-700 px-2 py-1 rounded text-sm">Highway Police</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'999')"><i class="fas fa-copy mr-1"></i> Copy</button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Highway Police','999','highway-police')"><i class="fas fa-phone mr-1"></i> Call</button>
+        </div>
+      </div>
+
+      <!-- RAB -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="RAB">
+        <i class="fas fa-shield-alt text-emerald-700 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('rab')" class="font-bold cursor-pointer hover:text-green-600 transition">RAB Helpline</h3>
+        <p class="text-sm text-gray-500">Rapid Action Battalion support</p>
+        <p class="text-lg font-semibold mt-2" data-number="01777720029">01777720029</p>
+        <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-sm">RAB</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'01777720029')"><i class="fas fa-copy mr-1"></i> Copy</button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'RAB Helpline','01777720029','rab')"><i class="fas fa-phone mr-1"></i> Call</button>
+        </div>
+      </div>
+
+      <!-- Legal Aid -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Legal Aid">
+        <i class="fas fa-balance-scale text-blue-700 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('legal-aid')" class="font-bold cursor-pointer hover:text-green-600 transition">National Legal Aid</h3>
+        <p class="text-sm text-gray-500">Government legal help line</p>
+        <p class="text-lg font-semibold mt-2" data-number="16430">16430</p>
+        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">Legal Aid</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'16430')"><i class="fas fa-copy mr-1"></i> Copy</button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'National Legal Aid','16430','legal-aid')"><i class="fas fa-phone mr-1"></i> Call</button>
+        </div>
+      </div>
+
+      <!-- Cyber Security -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Cyber Security">
+        <i class="fas fa-lock text-cyan-700 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('cyber-security')" class="font-bold cursor-pointer hover:text-green-600 transition">Cyber Security Helpline</h3>
+        <p class="text-sm text-gray-500">Online fraud and cyber crime support</p>
+        <p class="text-lg font-semibold mt-2" data-number="999">999</p>
+        <span class="bg-cyan-100 text-cyan-800 px-2 py-1 rounded text-sm">Cyber Security</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'999')"><i class="fas fa-copy mr-1"></i> Copy</button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Cyber Security Helpline','999','cyber-security')"><i class="fas fa-phone mr-1"></i> Call</button>
+        </div>
+      </div>
+
+      <!-- DMP -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="DMP">
+        <i class="fas fa-city text-indigo-700 text-3xl mb-2"></i>
+        <h3 onclick="openDetails('dmp')" class="font-bold cursor-pointer hover:text-green-600 transition">DMP Control Room</h3>
+        <p class="text-sm text-gray-500">Dhaka Metropolitan Police</p>
+        <p class="text-lg font-semibold mt-2" data-number="100">100</p>
+        <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-sm">DMP</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'100')"><i class="fas fa-copy mr-1"></i> Copy</button>
+          <button class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'DMP Control Room','100','dmp')"><i class="fas fa-phone mr-1"></i> Call</button>
+        </div>
+      </div>
+
+<!-- Electricity Helpline -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+     data-category="Electricity,DESCO,Electricity Complaint">
+
+  <img src="elac.png" alt="Electricity" class="h-8 w-6 mb-2">
+
+  <h3 onclick="openDetails('electric')" 
+      class="font-bold cursor-pointer hover:text-green-600 transition"
+      data-i18n="electricTitle">
+      Electricity Helpline
+  </h3>
+
+  <p class="text-sm text-gray-500" data-i18n="electric">
+    Electricity outage
+  </p>
+
+  <p class="text-lg font-semibold mt-2" data-number="16120">
+    16120
+  </p>
+
+  <span class="bg-yellow-100 text-gray-800 px-2 py-1 rounded text-sm" data-i18n="electricity">
+    Electricity
+  </span>
+
+  <button onclick="toggleFavorite(event, this)" 
+          class="absolute top-2 right-2 text-2xl">
+    ♡
+  </button>
+
+  <div class="mt-4 flex space-x-2">
+
+    <button data-i18n="copy"
+            class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'16120', this)">
+      <i class="fas fa-copy mr-1"></i> Copy
+    </button>
+
+    <button data-i18n="call"
+            class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Electricity Emergency (DESCO)', '16120')">
+      <i class="fas fa-phone mr-1"></i> Call
+    </button>
+
+  </div>
+
+</div>
+
+      <!-- BRAC Helpline -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="NGO,BRAC Helpline">     
+<img src="brac.png" alt="Brac" class="h-10 w-10 mb-2">
+        <h3 onclick="openDetails('brac')" class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="bracTitle">Brac Helpline</h3>
+        <p class="text-sm text-gray-500" data-i18n="brac">Brac</p>
+        <!-- FIX: data-number ও copy/call সব জায়গায় 16445 -->
+        <p class="text-lg font-semibold mt-2" data-number="16445">16445</p>
+        <span class="bg-blue-100 text-gray-800 px-2 py-1 rounded text-sm" data-i18n="ngo">NGO</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'16445', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Brac', '16445')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+      <!-- Bangladesh Railway -->
+<div class="bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg shadow-md p-4 relative service-card fade-up cursor-pointer"
+data-category="Travel,Railway Enquiry">        <img src="Bangladesh-Railway.png" alt="Railway" class="h-10 w-10 mb-2">
+        <h3 class="font-bold cursor-pointer hover:text-green-600 transition" data-i18n="railTitle">Bangladesh Railway Helpline</h3>
+        <p class="text-sm text-gray-500" data-i18n="rail">Bangladesh Railway</p>
+        <p class="text-lg font-semibold mt-2" data-number="163">163</p>
+        <span class="bg-orange-100 text-gray-800 px-2 py-1 rounded text-sm" data-i18n="travel">Travel</span>
+        <button onclick="toggleFavorite(event, this)" class="absolute top-2 right-2 text-2xl">♡</button>
+        <div class="mt-4 flex space-x-2">
+          <button data-i18n="copy" class="bg-gray-200 text-gray-700 px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="copyNumber(event,'163', this)">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+          <button data-i18n="call" class="bg-green-500 text-white px-4 py-2 rounded flex-1 flex items-center justify-center"
+            onclick="makeCall(event,'Bangladesh Railway', '163')">
+            <i class="fas fa-phone mr-1"></i> Call
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <!-- MIDDLE CARDS END -->
+
+    <!-- RIGHT SIDEBAR: CALL HISTORY -->
+    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-lg h-fit sticky top-4">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i class="fas fa-history text-blue-500"></i>
+          <span data-i18n="callHistory">Call History</span>
+        </h3>
+        <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded" onclick="clearHistory()">
+          Clear
+        </button>
+      </div>
+      <ul id="history-list" class="space-y-2 text-sm"></ul>
+    </div>
+
+  </section>
+
+  <!-- Added Services (Custom) -->
+  <div id="custom-services" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 p-4"></div>
+
+  <!-- Feedback -->
+  <section class="max-w-4xl mx-auto px-6 py-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
+      <h3 class="text-lg font-bold mb-2"> Feedback</h3>
+      <p class="text-sm text-gray-500 mb-4">Share suggestions, report wrong numbers, or request missing services.</p>
+      <form id="homeFeedbackForm" class="grid grid-cols-1 md:grid-cols-2 gap-3" onsubmit="event.preventDefault(); submitFeedback('homeFeedbackForm');">
+        <input name="name" type="text" placeholder="Your name (optional)" class="border border-gray-200 rounded p-2 text-sm dark:bg-gray-700 dark:border-gray-600">
+        <select name="feedback_type" class="border border-gray-200 rounded p-2 text-sm dark:bg-gray-700 dark:border-gray-600">
+          <option value="general">General Feedback</option>
+          <option value="wrong_number">Wrong Number</option>
+          <option value="missing_service">Missing Service</option>
+          <option value="bug">Bug</option>
+          <option value="idea">Idea</option>
+        </select>
+        <input name="email" type="email" placeholder="Email (optional)" class="border border-gray-200 rounded p-2 text-sm dark:bg-gray-700 dark:border-gray-600 md:col-span-2">
+        <textarea name="message" rows="4" placeholder="Write your feedback..." class="border border-gray-200 rounded p-2 text-sm dark:bg-gray-700 dark:border-gray-600 md:col-span-2"></textarea>
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white rounded px-4 py-2 text-sm md:col-span-2">Submit Feedback</button>
+      </form>
+    </div>
+  </section>
+
+ <!-- FOOTER START -->
+<footer class="bg-white border-t mt-10">
+
+  <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row justify-between gap-10">
+
+    <!-- BRAND -->
+    <div class="md:w-1/3">
+      <h2 class="text-xl font-bold text-green-700 mb-3">
+        Emergency Service Portal
+      </h2>
+
+      <p class="text-gray-600 text-sm leading-relaxed">
+        Fast and reliable access to Bangladesh emergency services.
+        Built for quick response and public safety assistance.
+      </p>
+    </div>
+
+    <!-- LINKS -->
+    <div class="md:w-1/3 flex justify-between text-sm">
+
+      <div class="space-y-2">
+        <p class="text-green-700 font-semibold mb-3">Quick Links</p>
+        <a href="guest-home.html" class="block text-gray-500 hover:text-green-700">Home</a>
+        <a href="about.html" class="block text-gray-500 hover:text-green-700">About</a>
+        <a href="features.html" class="block text-gray-500 hover:text-green-700">Features</a>
+        <a href="faq.html" class="block text-gray-500 hover:text-green-700">FAQ</a>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-green-700 font-semibold mb-3">Support</p>
+        <a href="privacy.html" class="block text-gray-500 hover:text-green-700">Privacy</a>
+        <a href="terms.html" class="block text-gray-500 hover:text-green-700">Terms</a>
+        <a href="contact.html" class="block text-gray-500 hover:text-green-700">Contact</a>
+      </div>
+
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="md:w-1/3">
+      <p class="text-green-700 font-semibold mb-3">Follow Us</p>
+
+      <div class="flex gap-4 mb-4">
+        <a href="#"><img src="icon-facebook.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-twitter.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-linkedin.png" class="h-7 w-7"></a>
+        <a href="#"><img src="icon-youtube.png" class="h-7 w-7"></a>
+      </div>
+
+      <p class="text-gray-500 text-xs">
+        Stay connected for emergency updates
+      </p>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="border-t text-center py-3 text-xs text-gray-500">
+    © 2026 Emergency Services Portal
+  </div>
+
+</footer>
+<!-- FOOTER END -->
+ <script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+  const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+  const loginLink = document.getElementById("login-link");
+  const registerLink = document.getElementById("register-link");
+  const logoutBtn = document.getElementById("logout-btn");
+  const profile = document.getElementById("profile");
+
+  if(isLoggedIn === "true"){
+
+    loginLink?.classList.add("hidden");
+    registerLink?.classList.add("hidden");
+
+    logoutBtn?.classList.remove("hidden");
+    profile?.classList.remove("hidden");
+  }
+});
+
+</script>
+<script>
+function filterCategory(category){
+
+  const cards = document.querySelectorAll(".service-card");
+
+  cards.forEach(card => {
+
+    const cat = card.getAttribute("data-category");
+
+    if(category === "all" || cat === category){
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+
+  });
+}
+</script>
+</body>
+
+</html>

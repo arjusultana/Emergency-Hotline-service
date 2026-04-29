@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile – Emergency BD</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  min-height: 100vh;
+  display: flex; justify-content: center; align-items: center;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 32px;
+  border-radius: 16px;
+  width: 100%; max-width: 620px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  text-align: center;
+}
+.avatar {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #16a34a, #065f46);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; margin: 0 auto 16px;
+}
+.name { font-size: 20px; font-weight: 700; color: #111; }
+.email { font-size: 13px; color: #6b7280; margin-top: 4px; }
+.badge {
+  display: inline-block; background: #dcfce7;
+  color: #16a34a; font-size: 12px;
+  padding: 3px 10px; border-radius: 20px;
+  font-weight: 600; margin-top: 8px;
+}
+.stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 20px 0;
+}
+.stat {
+  background: #f9fafb;
+  padding: 12px 8px;
+  border-radius: 10px;
+}
+.stat .val { font-size: 22px; font-weight: 700; color: #16a34a; }
+.stat .lbl { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+.btn {
+  width: 100%; padding: 11px;
+  border: none; border-radius: 8px;
+  cursor: pointer; font-size: 14px; font-weight: 600;
+  margin-top: 10px; transition: opacity 0.2s, transform 0.1s;
+}
+.btn:hover { opacity: 0.9; }
+.btn:active { transform: scale(0.98); }
+.btn-green { background: #16a34a; color: white; }
+.btn-red { background: #ef4444; color: white; }
+.btn-gray { background: #f3f4f6; color: #374151; }
+.divider { border: none; border-top: 1px solid #f0f0f0; margin: 16px 0; }
+.contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-top: 12px; }
+.contact-form input { width: 100%; padding: 10px; border: 1px solid #d1fae5; border-radius: 8px; outline: none; }
+.contact-form label { grid-column: span 2; display: flex; gap: 8px; align-items: center; font-size: 13px; color: #4b5563; }
+.contact-form label input { width: auto; }
+.contacts { text-align: left; margin-top: 12px; }
+.contact-item { background: #f9fafb; border: 1px solid #ecfdf5; border-radius: 10px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; }
+.contact-item strong { color: #111827; }
+.contact-item small { color: #6b7280; display: block; margin-top: 2px; }
+.mini-btn { border: none; border-radius: 7px; padding: 6px 9px; background: #fee2e2; color: #b91c1c; cursor: pointer; }
+@media (max-width: 560px) {
+  .contact-form { grid-template-columns: 1fr; }
+  .contact-form label { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="avatar">👤</div>
+  <div class="name" id="displayName">Loading...</div>
+  <div class="email" id="displayEmail">Loading...</div>
+  <span class="badge" id="displayRole">User</span>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="val" id="stat-hearts">-</div>
+      <div class="lbl">❤️ Favorites</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="stat-coins">-</div>
+      <div class="lbl">🪙 Coins</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="stat-calls">-</div>
+      <div class="lbl">📞 Calls</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <button class="btn btn-green" onclick="window.location.href='index.html'">🏠 Go to Home</button>
+  <button class="btn btn-gray" onclick="window.location.href='favorites.html'">View Favorites</button>
+  <button class="btn btn-gray" onclick="addCoins()">🪙 Get Free Coins (+50)</button>
+  <button class="btn btn-red" onclick="logout()">🚪 Logout</button>
+  <hr class="divider">
+
+  <h3 style="text-align:left;font-size:17px;color:#064e3b;">Emergency Family Contacts</h3>
+  <p style="text-align:left;font-size:12px;color:#6b7280;margin-top:5px;">SOS alert will use these contacts first.</p>
+  <form id="contactForm" class="contact-form" onsubmit="event.preventDefault(); saveEmergencyContact();">
+    <input id="contactName" type="text" placeholder="Name" required>
+    <input id="contactRelation" type="text" placeholder="Relation">
+    <input id="contactPhone" type="tel" placeholder="Phone / WhatsApp" required>
+    <input id="contactEmail" type="email" placeholder="Email (optional)">
+    <label><input id="contactPrimary" type="checkbox"> Primary contact</label>
+    <button class="btn btn-green" style="grid-column:1/-1;margin-top:0;" type="submit">Save Emergency Contact</button>
+  </form>
+  <div id="contactList" class="contacts"></div>
+</div>
+
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+
+window.onload = function () {
+  const email = localStorage.getItem("userEmail") || "No email";
+  const name = localStorage.getItem("userName") || email.split("@")[0];
+  const role = localStorage.getItem("role") || "user";
+
+  document.getElementById("displayName").innerText = name;
+  document.getElementById("displayEmail").innerText = email;
+  document.getElementById("displayRole").innerText = role === "admin" ? "Admin" : "User";
+  loadProfileStats();
+  loadEmergencyContacts();
+};
+
+function loadProfileStats() {
+  fetch("profile-data.php")
+    .then(res => res.ok ? res.json() : Promise.reject(new Error("Not logged in")))
+    .then(data => {
+      if (data.status !== "success") throw new Error("Profile data unavailable");
+      localStorage.setItem("heart", data.stats.heart);
+      localStorage.setItem("coin", data.stats.coin);
+      localStorage.setItem("copy", data.stats.copy);
+      localStorage.setItem("callHistory", JSON.stringify(data.history || []));
+      document.getElementById("stat-hearts").innerText = data.stats.heart;
+      document.getElementById("stat-coins").innerText = data.stats.coin;
+      document.getElementById("stat-calls").innerText = (data.history || []).length;
+    })
+    .catch(() => {
+      const callHistory = JSON.parse(localStorage.getItem("callHistory")) || [];
+      document.getElementById("stat-hearts").innerText = localStorage.getItem("heart") || "0";
+      document.getElementById("stat-coins").innerText = localStorage.getItem("coin") || "100";
+      document.getElementById("stat-calls").innerText = callHistory.length;
+    });
+}
+
+function addCoins() {
+  let coins = parseInt(localStorage.getItem("coin")) || 100;
+  coins += 50;
+  localStorage.setItem("coin", coins);
+  document.getElementById("stat-coins").innerText = coins;
+
+  fetch("update-stat.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "action=set_coins&coins=" + encodeURIComponent(coins)
+  }).catch(() => {});
+
+  alert("+50 coins added! Total: " + coins);
+}
+
+function saveEmergencyContact() {
+  const form = new URLSearchParams({
+    contact_name: document.getElementById("contactName").value.trim(),
+    relation: document.getElementById("contactRelation").value.trim(),
+    phone: document.getElementById("contactPhone").value.trim(),
+    email: document.getElementById("contactEmail").value.trim(),
+    is_primary: document.getElementById("contactPrimary").checked ? "1" : "0"
+  });
+
+  fetch("contact-action.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString()
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status !== "success") throw new Error(data.message || "Contact could not be saved.");
+      document.getElementById("contactForm").reset();
+      loadEmergencyContacts();
+      alert("Emergency contact saved.");
+    })
+    .catch(err => alert(err.message || "Contact could not be saved."));
+}
+
+function loadEmergencyContacts() {
+  fetch("contact-action.php")
+    .then(res => res.ok ? res.json() : Promise.reject(new Error("Not logged in")))
+    .then(data => {
+      const contacts = data.contacts || [];
+      const box = document.getElementById("contactList");
+      if (contacts.length === 0) {
+        box.innerHTML = "<p style='font-size:13px;color:#9ca3af;margin-top:10px;'>No emergency contacts yet.</p>";
+        return;
+      }
+      box.innerHTML = contacts.map(contact => `
+        <div class="contact-item">
+          <div>
+            <strong>${escapeHtml(contact.contact_name)}${contact.is_primary ? " (Primary)" : ""}</strong>
+            <small>${escapeHtml(contact.relation || "Emergency contact")} | ${escapeHtml(contact.phone)}</small>
+            ${contact.email ? `<small>${escapeHtml(contact.email)}</small>` : ""}
+          </div>
+          <button class="mini-btn" onclick="deleteEmergencyContact(${Number(contact.id)})">Delete</button>
+        </div>
+      `).join("");
+    })
+    .catch(() => {
+      document.getElementById("contactList").innerHTML = "<p style='font-size:13px;color:#dc2626;margin-top:10px;'>Contacts could not be loaded.</p>";
+    });
+}
+
+function deleteEmergencyContact(id) {
+  if (!confirm("Delete this emergency contact?")) return;
+  fetch("contact-action.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ action: "delete", id }).toString()
+  })
+    .then(res => res.json())
+    .then(() => loadEmergencyContacts())
+    .catch(() => alert("Contact could not be deleted."));
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function logout() {
+  if (confirm("Do you want to logout?")) {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userName");
+    window.location.href = "logout.php";
+  }
+}
+</script>
+
+</body>
+</html>
